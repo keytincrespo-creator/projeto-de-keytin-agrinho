@@ -1,0 +1,67 @@
+let currentQuestion = 1;
+let score = 0;
+const totalQuestions = 3;
+
+// Respostas corretas correspondentes a cada pergunta
+const correctAnswers = {
+    q1: "B",
+    q2: "A",
+    q3: "A"
+};
+
+function nextQuestion() {
+    // Verifica se o usuário selecionou uma resposta antes de avançar
+    const activeQuestionDiv = document.querySelector(`.question[data-question="${currentQuestion}"]`);
+    const selectedOption = activeQuestionDiv.querySelector(`input[name="q${currentQuestion}"]:checked`);
+
+    if (!selectedOption) {
+        alert("Por favor, selecione uma resposta antes de continuar!");
+        return;
+    }
+
+    // Soma pontuação se estiver correto
+    if (selectedOption.value === correctAnswers[`q${currentQuestion}`]) {
+        score++;
+    }
+
+    // Avança para próxima ou finaliza
+    if (currentQuestion < totalQuestions) {
+        activeQuestionDiv.classList.remove('active');
+        currentQuestion++;
+        const nextQuestionDiv = document.querySelector(`.question[data-question="${currentQuestion}"]`);
+        nextQuestionDiv.classList.add('active');
+        
+        if (currentQuestion === totalQuestions) {
+            document.getElementById('btn-next').innerText = "Finalizar Quiz";
+        }
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz').style.display = 'none';
+    const resultDiv = document.getElementById('result');
+    resultDiv.classList.remove('result-hide');
+    
+    const scoreText = document.getElementById('score-text');
+    scoreText.innerText = `Você acertou ${score} de ${totalQuestions} perguntas!`;
+}
+
+function restartQuiz() {
+    currentQuestion = 1;
+    score = 0;
+    
+    // Limpar seleções de radio buttons
+    const inputs = document.querySelectorAll('input[type="radio"]');
+    inputs.forEach(input => input.checked = false);
+
+    // Resetar visibilidade dos elementos
+    document.getElementById('quiz').style.display = 'block';
+    document.getElementById('result').classList.add('result-hide');
+    document.getElementById('btn-next').innerText = "Próxima Pergunta";
+
+    // Mostrar apenas a primeira pergunta
+    document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+    document.querySelector('.question[data-question="1"]').classList.add('active');
+}
